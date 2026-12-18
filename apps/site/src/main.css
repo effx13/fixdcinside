@@ -1,0 +1,133 @@
+/* Hallmark · shape: one page, a chat that shows it · genre: modern-minimal · theme: custom · job: try · idea: "the address is the product, so the page is one host changing" · vibe: "navy, plain, quick, Korean, chat-native"
+ * paper: oklch(97.6% 0.007 272.7) · accent: oklch(43% 0.119 272.7) · display: Pretendard · body: Pretendard · hero: copy left, a working chat channel right · nav: sticky bar that blurs once scrolled (asked for) · footer: one line and a GitHub link · imagery: the product, built · signature: the pasted link rewriting its host in the channel
+ * axes: light/grotesk-sans/cool · posture: restrained · modes: light+dark · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V3 · weakest: V, the split hero is the brief's own layout; the composer doubles as the real input so the mock is the control */
+/* Hallmark · waive 38iii · one accented word, once, in the hero · the owner asked for the headline with one accented word */
+/* Hallmark · waive 29 · two fixed single-hue washes behind the hero · the owner asked for soft radial backgrounds */
+/* Hallmark · waive 84 · a Discord embed cannot be captured without a private server · the owner asked for a static illustrative channel */
+@import 'tailwindcss';
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+
+/*
+ * Every colour is one light-dark() pair, so dark mode is the OS colour scheme
+ * rather than a second block of values.
+ */
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  /* The Discord embed bar colour the worker sends: #3b4890. */
+  --color-brand: oklch(43% 0.119 272.7);
+  --color-paper: light-dark(oklch(97.6% 0.007 272.7), oklch(17% 0.014 272.7));
+  --color-paper-2: light-dark(oklch(94.8% 0.013 272.7), oklch(20.5% 0.018 272.7));
+  --color-ink: light-dark(oklch(21% 0.035 272.7), oklch(94% 0.01 272.7));
+  --color-ink-2: light-dark(oklch(37% 0.03 272.7), oklch(82% 0.016 272.7));
+  --color-muted: light-dark(oklch(50% 0.028 272.7), oklch(70% 0.022 272.7));
+  --color-rule: light-dark(oklch(87.5% 0.016 272.7), oklch(31% 0.022 272.7));
+  --color-accent: light-dark(oklch(43% 0.119 272.7), oklch(50% 0.12 272.7));
+  --color-accent-hover: light-dark(oklch(37% 0.11 272.7), oklch(56% 0.12 272.7));
+  --color-accent-ink: oklch(98% 0.008 272.7);
+  --color-accent-text: light-dark(oklch(43% 0.119 272.7), oklch(80% 0.085 272.7));
+  --color-accent-wash: light-dark(oklch(92.5% 0.032 272.7), oklch(26% 0.055 272.7));
+  --color-focus: light-dark(oklch(47% 0.19 272.7), oklch(72% 0.15 272.7));
+  --color-error: light-dark(oklch(50% 0.17 27), oklch(75% 0.12 27));
+  /* The mock channel stays dark in both modes, as most people run Discord. */
+  --color-stage: light-dark(oklch(25% 0.03 272.7), oklch(21.5% 0.022 272.7));
+  --color-stage-2: light-dark(oklch(30% 0.032 272.7), oklch(26.5% 0.026 272.7));
+  --color-stage-ink: oklch(93% 0.012 272.7);
+  --color-stage-muted: oklch(73% 0.025 272.7);
+  --color-stage-link: oklch(80% 0.09 272.7);
+  --color-stage-rule: oklch(37% 0.03 272.7);
+
+  --font-sans:
+    'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, 'Apple SD Gothic Neo',
+    'Malgun Gothic', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --text-display: clamp(2.25rem, 1rem + 2.75vw, 3.5rem);
+  --text-section: clamp(1.875rem, 1rem + 1.75vw, 2.75rem);
+  --container-page: 1264px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-synthesis: none;
+    overflow-wrap: break-word;
+    min-width: 0;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-accent) 22%, transparent);
+  }
+}
+
+/* Cards rise in as they scroll into view. Hidden only once scripting is known
+   to run, so the prerendered page reads in full without it. */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 420ms var(--ease-out),
+    transform 420ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 50ms);
+}
+
+.js [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

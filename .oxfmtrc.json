@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 110,
+  "singleQuote": true,
+  "sortImports": true,
+  "embeddedLanguageFormatting": "off",
+  "ignorePatterns": [
+    "pnpm-lock.yaml",
+    "**/dist/",
+    "**/.astro/",
+    "apps/worker/worker-configuration.d.ts",
+    "apps/worker/test/fixtures/"
+  ]
+}

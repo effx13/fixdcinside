@@ -1,0 +1,44 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fixdcinside",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-10",
+  "compatibility_flags": ["nodejs_compat"],
+  // dcinside sits in Korea. Without this the Worker runs wherever the request
+  // lands - measured in Los Angeles - and every one of its several round trips
+  // to dcinside crosses the Pacific: a cold embed took 1.8s against 0.2s
+  // fetching dcinside directly from Seoul.
+  "placement": { "region": "aws:ap-northeast-2" },
+  // Mirrors the custom domains already attached to the Worker. Without them
+  // here, every deploy detaches the domains and takes the site offline.
+  "routes": [
+    { "pattern": "fixdcinside.com", "zone_name": "fixdcinside.com", "custom_domain": true },
+    { "pattern": "gall.fixdcinside.com", "zone_name": "fixdcinside.com", "custom_domain": true },
+    { "pattern": "m.fixdcinside.com", "zone_name": "fixdcinside.com", "custom_domain": true },
+    // Every other subdomain (search., gallog., dccon., ...) redirects to its
+    // dcinside twin. Needs a proxied `*` DNS record in the zone; custom
+    // domains above take precedence over it.
+    { "pattern": "*.fixdcinside.com/*", "zone_name": "fixdcinside.com" },
+  ],
+  // The landing page and docs from apps/site. A request that matches a file is
+  // served from here; everything else (embeds, /media, /api) reaches the Worker.
+  // `pnpm run deploy` at the repo root builds the site first.
+  "assets": {
+    "directory": "../site/dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none",
+  },
+  "observability": { "enabled": true },
+  "vars": {
+    // BRAND_NAME shows up in og:site_name; BRAND_HOST is the deployed domain.
+    "BRAND_NAME": "FixDcinside",
+    "BRAND_HOST": "fixdcinside.com",
+    // Linked from oEmbed, and where / redirects when no site build is present.
+    "REPO_URL": "https://github.com/effx13/fixdcinside",
+  },
+  // Caches parsed posts and listings so a link shared in many channels costs
+  // one upstream fetch. Create it with:
+  //   pnpm wrangler kv namespace create CACHE
+  // then paste the returned id here and rerun `pnpm cf-typegen`.
+  "kv_namespaces": [{ "binding": "CACHE", "id": "e7456e58485f44ddae322a696f945bdc" }],
+}
