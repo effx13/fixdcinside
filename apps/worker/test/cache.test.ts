@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { withCache } from '../src/cache';
+import { CACHE_SCHEMA_VERSION } from '../src/constants';
 
 /** Minimal stand-in for the bits of KVNamespace withCache actually uses. */
 function fakeKv(seed: Record<string, string> = {}) {
@@ -50,7 +51,7 @@ describe('withCache', () => {
     await withCache(envWith(kv), 'list', 'https://dc/1', { ttl: 60 }, () => Promise.resolve('b'));
 
     expect(kv.store.size).toBe(2);
-    expect([...kv.store.keys()].every((key) => key.startsWith('v1:'))).toBe(true);
+    expect([...kv.store.keys()].every((key) => key.startsWith(`v${CACHE_SCHEMA_VERSION}:`))).toBe(true);
   });
 
   it('respects the 60 second KV floor', async () => {

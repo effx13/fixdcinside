@@ -3,7 +3,7 @@ import { pickCover } from '../parser/media';
 import { truncate } from '../parser/text';
 import type { GalleryList, Post } from '../types';
 import { encodeSnowcode } from '../util/snowcode';
-import { authorLabel, embeddableMedia, proxiedUrl, statsLine } from './format';
+import { authorLabel, embeddableMedia, fullTitle, proxiedUrl, statsLine } from './format';
 import { listPage, postPage } from './templates';
 
 // The coloured bar on the left of a Discord embed.
@@ -72,14 +72,14 @@ function common(post: Post, ctx: EmbedContext) {
   return {
     origin: ctx.origin,
     url: post.url,
-    title: post.title,
+    title: fullTitle(post),
     description: truncate(post.text, MAX_EMBED_DESCRIPTION) || statsLine(post),
     siteName: ctx.env.BRAND_NAME,
     themeColor: THEME_COLOR,
     oembedUrl: oembedUrl(
       ctx.origin,
       `${authorLabel(post)} · ${post.galleryName} · ${statsLine(post)}`,
-      post.title,
+      fullTitle(post),
       post.url,
     ),
   };

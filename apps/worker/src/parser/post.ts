@@ -82,9 +82,9 @@ async function parseMobile(html: string, target: PostTarget, url: string): Promi
   const headInfo = new Every(`${head} .ginfo2 li`);
   const info = new Every('.ginfo2 li');
   const galleryName = new First('.gnb-gall-tit, .tit-gall');
-  const up = new First('.recomm-list .up_num, .btn_recom_up .num');
-  const down = new First('.recomm-list .down_num, .btn_recom_down .num');
-  const comments = new First('.comment-tit .num, .cmt-tit .num');
+  const up = new First('#recomm_btn, .recomm-list .up_num, .btn_recom_up .num');
+  const down = new First('#nonrecomm_btn, .recomm-list .down_num, .btn_recom_down .num');
+  const comments = new First('.ginfo2 .btn-commentgo .point-red, .comment-tit .num, .cmt-tit .num');
   const body = new PostBody('.thum-txtin');
 
   await scan(html, title, nick, ip, gallog, headInfo, info, galleryName, up, down, comments, body);

@@ -1,6 +1,6 @@
 import type { Post } from '../types';
 import { escapeHtml } from '../util/html';
-import { authorLabel, embeddableMedia, proxiedUrl, statsLine } from './format';
+import { authorLabel, embeddableMedia, fullTitle, proxiedUrl, statsLine } from './format';
 
 /**
  * A Mastodon API v1 status. Discord fetches one when a page offers an
@@ -48,7 +48,9 @@ function content(post: Post): string {
     .filter(Boolean)
     .map((block) => `<p>${escapeHtml(block).replaceAll('\n', '<br>')}</p>`);
 
-  return [`<p><b>${escapeHtml(post.title)}</b></p>`, ...paragraphs, `<p>${statsLine(post)}</p>`].join('');
+  return [`<p><b>${escapeHtml(fullTitle(post))}</b></p>`, ...paragraphs, `<p>${statsLine(post)}</p>`].join(
+    '',
+  );
 }
 
 // Mastodon usernames are handles. A Korean nickname with spaces belongs in

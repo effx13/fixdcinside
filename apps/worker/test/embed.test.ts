@@ -48,7 +48,7 @@ const listHtml = await renderListEmbed(gallery, ctx);
 
 describe('renderPostEmbed', () => {
   it('emits the Open Graph tags a crawler needs', () => {
-    expect(html).toContain('<meta property="og:title" content="ITX 케이스 입문 가이드">');
+    expect(html).toContain('<meta property="og:title" content="[정보] ITX 케이스 입문 가이드">');
     expect(html).toContain('og:url');
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image">');
   });

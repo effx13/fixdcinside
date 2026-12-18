@@ -104,6 +104,41 @@ describe('parsePost - mobile layout', () => {
   });
 });
 
+describe('parsePost - mobile layout, December 2026 markup', () => {
+  // Trimmed from m.dcinside.com/board/djmaxrespect/2280966: the counters moved
+  // out of .recomm-list into .ginfo2 and the #recomm_btn / #nonrecomm_btn boxes.
+  const html = `<div class="gallview-tit-box"><span class="tit">[성과🎉] 나도 이제 5키 프로</span></div>
+    <ul class="ginfo2">
+      <li>조회수 513</li>
+      <li class="up-add">추천 <span>12</span></li>
+      <li><a href="#comment_box" class="btn-commentgo">댓글 <span class="point-red">16</span></a></li>
+    </ul>
+    <div class="thum-txtin"><p>본문</p>
+      <span class="ct" id="recomm_btn">12</span>
+      <span class="num" id="recomm_btn_member">11</span>
+      <span class="no-ct" id="nonrecomm_btn">3</span>
+    </div>
+    <div class="all-comment-tit"><a class="tit">댓글<span class="ct">[16]</span></a></div>`;
+  const target: PostTarget = {
+    kind: 'post',
+    board: 'mgallery',
+    id: 'djmaxrespect',
+    no: '2280966',
+    extra: {},
+  };
+
+  it('reads the counters', async () => {
+    const post = await parsePost(html, target, 'https://example.test/post', 'mobile');
+    expect(post).toMatchObject({
+      headText: '[성과🎉]',
+      views: 513,
+      upvotes: 12,
+      downvotes: 3,
+      commentCount: 16,
+    });
+  });
+});
+
 describe('parseList', () => {
   it('folds the minor-gallery badge into the name', () => {
     expect(gallery.galleryName).toBe('조립 마이너 갤러리');

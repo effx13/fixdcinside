@@ -7,6 +7,11 @@ export function authorLabel(post: Post): string {
   return !fixed && ip ? `${nick} (${ip})` : nick;
 }
 
+/** The title as the gallery shows it, 말머리 first: "[성과🎉] 제목". */
+export function fullTitle(post: Post): string {
+  return post.headText ? `${post.headText} ${post.title}` : post.title;
+}
+
 const count = (n: number) => n.toLocaleString('ko-KR');
 
 export function statsLine(post: Post): string {

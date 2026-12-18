@@ -38,8 +38,8 @@ describe('renderActivity', () => {
     expect(activity.content).toContain('💬 47');
   });
 
-  it('leads the content with the post title', () => {
-    expect(activity.content).toMatch(/^<p><b>ITX 케이스 입문 가이드<\/b><\/p>/);
+  it('leads the content with the 말머리 and title', () => {
+    expect(activity.content.startsWith('<p><b>[정보] ITX 케이스 입문 가이드</b></p>')).toBe(true);
   });
 
   it('proxies every attachment and never captions them', () => {
