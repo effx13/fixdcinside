@@ -81,13 +81,13 @@ async function parseMobile(html: string, target: PostTarget, url: string): Promi
   const gallog = new First(`${head} a[href^="/gallog/"]`);
   const headInfo = new Every(`${head} .ginfo2 li`);
   const info = new Every('.ginfo2 li');
-  const galleryName = new First('.gnb-gall-tit, .tit-gall');
+  const gallery = new GalleryName();
   const up = new First('#recomm_btn, .recomm-list .up_num, .btn_recom_up .num');
   const down = new First('#nonrecomm_btn, .recomm-list .down_num, .btn_recom_down .num');
   const comments = new First('.ginfo2 .btn-commentgo .point-red, .comment-tit .num, .cmt-tit .num');
   const body = new PostBody('.thum-txtin');
 
-  await scan(html, title, nick, ip, gallog, headInfo, info, galleryName, up, down, comments, body);
+  await scan(html, title, nick, ip, gallog, headInfo, info, gallery, up, down, comments, body);
 
   const raw = text(title);
   if (!raw) throw new ParseError('post title not found; the layout changed or the post was deleted');
@@ -98,7 +98,7 @@ async function parseMobile(html: string, target: PostTarget, url: string): Promi
   return {
     board: target.board,
     galleryId: target.id,
-    galleryName: text(galleryName) || target.id,
+    galleryName: gallery.read(target.id),
     no: target.no,
     title: split?.[2]?.trim() || raw,
     headText: split?.[1],

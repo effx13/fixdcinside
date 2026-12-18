@@ -43,7 +43,7 @@ const post = await parsePost(
 );
 
 const html = await renderPostEmbed(post, ctx);
-const gallery = await parseList(desktopList, list, 'https://example.test/list');
+const gallery = await parseList(desktopList, list, 'https://example.test/list', 'desktop');
 const listHtml = await renderListEmbed(gallery, ctx);
 
 describe('renderPostEmbed', () => {

@@ -61,23 +61,34 @@ function mobileUrl(target: Target): string {
   return target.kind === 'post' ? `${base}/${target.no}` : base;
 }
 
+/** One layout of a dcinside page. A desktop page that turns out to be an interstitial throws. */
+export async function fetchLayout(
+  target: Target,
+  desktopUrl: string,
+  layout: FetchedPage['layout'],
+): Promise<FetchedPage> {
+  if (layout === 'mobile') {
+    return { html: await get(mobileUrl(target), true, DC_MOBILE_ORIGIN, 60), layout };
+  }
+  const listReferer = `${DC_ORIGIN}/board/lists/?id=${encodeURIComponent(target.id)}`;
+  const html = await get(desktopUrl, false, listReferer, 60);
+  // dcinside answers 200 with an interstitial when it dislikes the client.
+  if (!html.includes('gallview_head') && !html.includes('gall_list')) {
+    throw new DcFetchError('dcinside answered with an interstitial', 503);
+  }
+  return { html, layout };
+}
+
 /**
- * Fetch a dcinside page as HTML. Tries the desktop layout first because it
- * carries the richest markup, and falls back to the mobile site when desktop
- * is blocked or rate-limited.
+ * Fetch a dcinside page as HTML, from the mobile site first. gall.dcinside.com
+ * sits behind Cloudflare and answers every Worker with a 403 block page, while
+ * m.dcinside.com serves Workers normally. Desktop stays as the fallback.
  */
 export async function fetchPage(target: Target, desktopUrl: string): Promise<FetchedPage> {
-  const listReferer = `${DC_ORIGIN}/board/lists/?id=${encodeURIComponent(target.id)}`;
   try {
-    const html = await get(desktopUrl, false, listReferer, 60);
-    // dcinside answers 200 with an interstitial when it dislikes the client.
-    if (html.includes('gallview_head') || html.includes('gall_list') || html.length > 20000) {
-      return { html, layout: 'desktop' };
-    }
+    return await fetchLayout(target, desktopUrl, 'mobile');
   } catch (error) {
     if (error instanceof DcFetchError && error.status === 404) throw error;
+    return fetchLayout(target, desktopUrl, 'desktop');
   }
-
-  const html = await get(mobileUrl(target), true, DC_MOBILE_ORIGIN, 60);
-  return { html, layout: 'mobile' };
 }

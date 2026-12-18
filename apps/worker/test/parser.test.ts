@@ -6,6 +6,7 @@ import type { ListTarget, PostTarget } from '../src/types';
 import desktopList from './fixtures/desktop-list.html?raw';
 import anonymousPost from './fixtures/desktop-post-anonymous.html?raw';
 import desktopPost from './fixtures/desktop-post.html?raw';
+import mobileList from './fixtures/mobile-list.html?raw';
 import mobilePost from './fixtures/mobile-post.html?raw';
 
 const guide: PostTarget = { kind: 'post', board: 'mgallery', id: 'itxbuild', no: '464460', extra: {} };
@@ -15,7 +16,7 @@ const list: ListTarget = { kind: 'list', board: 'mgallery', id: 'itxbuild', extr
 const desktop = await parsePost(desktopPost, guide, 'https://example.test/post', 'desktop');
 const anonymous = await parsePost(anonymousPost, walk, 'https://example.test/post', 'desktop');
 const mobile = await parsePost(mobilePost, guide, 'https://example.test/post', 'mobile');
-const gallery = await parseList(desktopList, list, 'https://example.test/list');
+const gallery = await parseList(desktopList, list, 'https://example.test/list', 'desktop');
 
 describe('parsePost - desktop layout', () => {
   const post = desktop;
@@ -107,7 +108,9 @@ describe('parsePost - mobile layout', () => {
 describe('parsePost - mobile layout, December 2026 markup', () => {
   // Trimmed from m.dcinside.com/board/djmaxrespect/2280966: the counters moved
   // out of .recomm-list into .ginfo2 and the #recomm_btn / #nonrecomm_btn boxes.
-  const html = `<div class="gallview-tit-box"><span class="tit">[성과🎉] 나도 이제 5키 프로</span></div>
+  const html = `<div class="gall-tit-box"><h3 class="gall-tit"><a href="/board/djmaxrespect" class="gall-tit-lnk"> 디제이맥스 리스펙트 V </a></h3>
+      <span class="mgall-tit"><span class="micon"><em class="blind">마이너</em></span></span></div>
+    <div class="gallview-tit-box"><span class="tit">[성과🎉] 나도 이제 5키 프로</span></div>
     <ul class="ginfo2">
       <li>조회수 513</li>
       <li class="up-add">추천 <span>12</span></li>
@@ -130,6 +133,7 @@ describe('parsePost - mobile layout, December 2026 markup', () => {
   it('reads the counters', async () => {
     const post = await parsePost(html, target, 'https://example.test/post', 'mobile');
     expect(post).toMatchObject({
+      galleryName: '디제이맥스 리스펙트 V 마이너 갤러리',
       headText: '[성과🎉]',
       views: 513,
       upvotes: 12,
@@ -170,5 +174,32 @@ describe('parseList', () => {
     const entry = gallery.posts.find((post) => post.no === '1041')!;
     expect(entry.author).toMatchObject({ nick: 'ㅇㅇ', ip: '118.235', fixed: false });
     expect(entry.commentCount).toBe(0);
+  });
+});
+
+describe('parseList - mobile layout', () => {
+  const target: ListTarget = { kind: 'list', board: 'mgallery', id: 'djmaxrespect', extra: {} };
+  const parsed = parseList(mobileList, target, 'https://example.test/list', 'mobile');
+
+  it('names the gallery with its badge', async () => {
+    expect((await parsed).galleryName).toBe('디제이맥스 리스펙트 V 마이너 갤러리');
+  });
+
+  it('keeps posts and skips notices, surveys and ads', async () => {
+    expect((await parsed).posts.map((entry) => entry.no)).toEqual(['2281911', '2280958']);
+  });
+
+  it('reads each row', async () => {
+    const [fixed, guest] = (await parsed).posts;
+    expect(fixed).toMatchObject({
+      title: '오늘의 성과',
+      url: 'https://gall.dcinside.com/mgallery/board/view/?id=djmaxrespect&no=2281911',
+      author: { nick: 'GloryMax', uid: 'glory3075', fixed: true },
+      views: 1204,
+      upvotes: 12,
+      commentCount: 7,
+      notice: false,
+    });
+    expect(guest?.author).toMatchObject({ nick: 'ㅇㅇ', ip: '220.67', fixed: false });
   });
 });

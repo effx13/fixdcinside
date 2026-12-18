@@ -45,7 +45,7 @@ export const FETCH_TIMEOUT_MS = 8000;
 export const MEDIA_FETCH_TIMEOUT_MS = 20000;
 
 /** Bump when a parser change makes older cached entries wrong. */
-export const CACHE_SCHEMA_VERSION = 2;
+export const CACHE_SCHEMA_VERSION = 3;
 
 /** Posts are near-immutable; listings turn over constantly. */
 export const POST_CACHE_TTL = 600;

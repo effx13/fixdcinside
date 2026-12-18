@@ -2,7 +2,7 @@ import { type Context, Hono } from 'hono';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 
 import { withCache } from './cache';
-import { DESKTOP_UA, LIST_CACHE_TTL, POST_CACHE_TTL } from './constants';
+import { LIST_CACHE_TTL, POST_CACHE_TTL } from './constants';
 import { DcFetchError, fetchPage } from './fetcher/dcinside';
 import { decodeMediaUrl, prefetchMedia, proxyMedia } from './fetcher/media';
 import { parseList } from './parser/list';
@@ -32,8 +32,8 @@ function loadPost(c: Ctx, target: PostTarget) {
 function loadList(c: Ctx, target: ListTarget) {
   const dcUrl = buildDcUrl(target);
   return withCache(c.env, 'list', dcUrl, { ttl: LIST_CACHE_TTL, waitUntil: waitUntil(c) }, async () => {
-    const { html } = await fetchPage(target, dcUrl);
-    return parseList(html, target, dcUrl);
+    const { html, layout } = await fetchPage(target, dcUrl);
+    return parseList(html, target, dcUrl, layout);
   });
 }
 
@@ -96,39 +96,6 @@ app.get('/media/:token', async (c) => {
   const url = decodeMediaUrl(c.req.param('token'));
   if (!url) return c.text('bad media token', 400);
   return proxyMedia(url, c.req.raw, waitUntil(c));
-});
-
-// TEMPORARY: shows what gall.dcinside.com answers a Worker. Removed in the next commit.
-app.get('/api/_probe', async (c) => {
-  const url = 'https://gall.dcinside.com/mgallery/board/view/?id=djmaxrespect&no=2280966';
-  const results = [];
-  for (const referer of ['https://gall.dcinside.com/mgallery/board/lists/?id=djmaxrespect', '']) {
-    try {
-      const response = await fetch(url, {
-        redirect: 'manual',
-        headers: {
-          'User-Agent': DESKTOP_UA,
-          Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-          'Accept-Language': 'ko-KR,ko;q=0.9',
-          ...(referer ? { Referer: referer } : {}),
-        },
-      });
-      const body = await response.text();
-      results.push({
-        referer,
-        status: response.status,
-        location: response.headers.get('location'),
-        server: response.headers.get('server'),
-        cfMitigated: response.headers.get('cf-mitigated'),
-        length: body.length,
-        hasPost: body.includes('gallview_head'),
-        head: body.slice(0, 300),
-      });
-    } catch (error) {
-      results.push({ referer, error: String(error) });
-    }
-  }
-  return c.json({ colo: c.req.raw.cf?.colo, results });
 });
 
 // JSON view of anything the embed routes can render: /api/<dcinside path>.

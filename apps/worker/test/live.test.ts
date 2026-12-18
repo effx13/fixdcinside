@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 
-import { fetchPage } from '../src/fetcher/dcinside';
+import { fetchLayout, fetchPage } from '../src/fetcher/dcinside';
 import { parseList } from '../src/parser/list';
 import { parsePost } from '../src/parser/post';
 import { buildDcUrl, parseTarget } from '../src/parser/url';
@@ -30,31 +30,33 @@ live('live dcinside', () => {
     expect(post.createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
   });
 
-  it('reads the same post the same way from the mobile layout', { timeout: 30_000 }, async () => {
-    const target = at('/board/view/?id=cat&no=1958907') as PostTarget;
-    const desktop = await fetchPage(target, buildDcUrl(target));
-    const mobileHtml = await (
-      await fetch(`https://m.dcinside.com/board/${target.id}/${target.no}`, {
-        headers: {
-          'User-Agent':
-            'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
-        },
-      })
-    ).text();
+  it.each(['/board/view/?id=cat&no=1958907', '/mgallery/board/view/?id=djmaxrespect&no=2280966'])(
+    'reads %s the same way from both layouts',
+    { timeout: 30_000 },
+    async (path) => {
+      const target = at(path) as PostTarget;
+      // gall.dcinside.com blocks Workers in production, but not this machine.
+      const desktop = await fetchLayout(target, buildDcUrl(target), 'desktop');
+      const mobile = await fetchLayout(target, buildDcUrl(target), 'mobile');
 
-    const fromDesktop = await parsePost(desktop.html, target, buildDcUrl(target), desktop.layout);
-    const fromMobile = await parsePost(mobileHtml, target, buildDcUrl(target), 'mobile');
+      const fromDesktop = await parsePost(desktop.html, target, buildDcUrl(target), 'desktop');
+      const fromMobile = await parsePost(mobile.html, target, buildDcUrl(target), 'mobile');
 
-    expect(fromMobile.title).toBe(fromDesktop.title);
-    expect(fromMobile.author.nick).toBe(fromDesktop.author.nick);
-    expect(fromMobile.views).toBeGreaterThan(0);
-    expect(fromMobile.text.length).toBeGreaterThan(0);
-  });
+      expect(fromMobile.title).toBe(fromDesktop.title);
+      expect(fromMobile.headText).toBe(fromDesktop.headText);
+      expect(fromMobile.galleryName).toBe(fromDesktop.galleryName);
+      expect(fromMobile.upvotes).toBe(fromDesktop.upvotes);
+      expect(fromMobile.commentCount).toBe(fromDesktop.commentCount);
+      expect(fromMobile.author.nick).toBe(fromDesktop.author.nick);
+      expect(fromMobile.media.length).toBe(fromDesktop.media.length);
+      expect(fromMobile.views).toBeGreaterThan(0);
+    },
+  );
 
   it('parses a minor gallery listing', { timeout: 30_000 }, async () => {
     const target = at('/mgallery/board/lists/?id=sff') as ListTarget;
-    const { html } = await fetchPage(target, buildDcUrl(target));
-    const list = await parseList(html, target, buildDcUrl(target));
+    const { html, layout } = await fetchPage(target, buildDcUrl(target));
+    const list = await parseList(html, target, buildDcUrl(target), layout);
 
     expect(list.posts.length).toBeGreaterThan(10);
     expect(list.galleryName.length).toBeGreaterThan(0);
